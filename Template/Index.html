@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Cuaca Publik — Stasiun Meteorologi Kelas II Binaka (BMKG)</title>
+
+  <!-- Tailwind CSS & Konfigurasi Tema BMKG -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -31,35 +29,18 @@
       }
     }
   </script>
-  <style>
-    body {
-      background-color: #F4F7FA;
-      color: #0F2537;
-    }
-    .bento-card {
-      background: #FFFFFF;
-      border-radius: 22px;
-      box-shadow: 0 4px 20px -2px rgba(15, 37, 55, 0.04);
-      border: 1px solid rgba(226, 232, 240, 0.7);
-    }
-    .nav-item.active {
-      background-color: #005596;
-      color: #FFFFFF;
-      box-shadow: 0 8px 16px -4px rgba(0, 85, 150, 0.35);
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-  </style>
+
+  <!-- Google Fonts & Ikon Lucide -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pustaka SunCalc.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+
+  <!-- File CSS Kustom Terpisah -->
+  <link rel="stylesheet" href="static/style.css" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
 
@@ -71,7 +52,6 @@
     <a href="#" class="flex flex-col items-center gap-1.5 group" title="BMKG - Stasiun Meteorologi Kelas II Binaka">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-bmkg-blue to-bmkg-green p-0.5 shadow-sm">
         <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
-          <!-- Simbolisasi Logo BMKG -->
           <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="20" cy="20" r="17" stroke="#005596" stroke-width="2.5"/>
             <path d="M7 22C11 17 15 27 20 21C25 15 29 25 33 19" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round"/>
@@ -121,7 +101,7 @@
       </button>
     </nav>
 
-    <!-- Tombol Login Pegawai (Portal Operasional) -->
+    <!-- Tombol Login Pegawai -->
     <div class="flex flex-col items-center gap-2">
       <button onclick="openLoginModal()" class="relative group w-12 h-12 rounded-2xl bg-bmkg-greenLight text-bmkg-green hover:bg-bmkg-green hover:text-white flex items-center justify-center transition-all shadow-sm">
         <i data-lucide="log-in" class="w-5 h-5"></i>
@@ -142,23 +122,23 @@
       <!-- Header Bar -->
       <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <!-- Badge Logo Mobile -->
           <div class="lg:hidden w-11 h-11 rounded-2xl bg-bmkg-blue text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">
             BMKG
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-bmkg-green bg-bmkg-greenLight px-2.5 py-0.5 rounded-full">
-                UPT BMKG Resmi
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="apiStatusBadge" class="text-xs font-semibold uppercase tracking-wider text-bmkg-green bg-bmkg-greenLight px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-bmkg-green animate-ping"></span>
+                Menghubungkan API BMKG...
               </span>
-              <span class="text-xs text-slate-400 hidden sm:inline">• Update: 14 Des 2026, 13.00 WIB</span>
+              <span id="lastUpdateText" class="text-xs text-slate-400">Memuat waktu pembaruan...</span>
             </div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-bmkg-slate tracking-tight mt-0.5">
               Stasiun Meteorologi Kelas II Binaka
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 flex items-center gap-1">
               <i data-lucide="map-pin" class="w-3.5 h-3.5 text-bmkg-blue"></i>
-              Kepulauan Nias, Sumatera Utara
+              <span>Kepulauan Nias, Sumatera Utara</span>
             </p>
           </div>
         </div>
@@ -170,16 +150,16 @@
               type="text"
               id="searchKecamatan"
               onkeyup="filterKecamatan(this.value)"
-              placeholder="Cari kecamatan di Nias..."
+              placeholder="Cari wilayah di Nias..."
               class="w-full bg-white text-sm text-slate-700 placeholder-slate-400 pl-4 pr-10 py-2.5 rounded-2xl border border-slate-200/80 focus:outline-none focus:ring-2 focus:ring-bmkg-blue/30 focus:border-bmkg-blue shadow-sm"
             />
             <i data-lucide="search" class="w-4 h-4 text-bmkg-blue absolute right-3.5 top-3"></i>
           </div>
 
           <!-- Tombol Notifikasi Peringatan Dini -->
-          <button onclick="toggleAlertModal()" class="relative w-11 h-11 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-bmkg-blue hover:border-bmkg-blue/40 transition-all shadow-sm shrink-0" title="Peringatan Dini Cuaca">
+          <button onclick="toggleAlertModal()" class="relative w-11 h-11 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center text-slate-600 hover:text-bmkg-blue hover:border-bmkg-blue/40 transition-all shadow-sm shrink-0" title="Informasi Cuaca Maritim & Arus">
             <i data-lucide="bell" class="w-5 h-5"></i>
-            <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white animate-pulse"></span>
+            <span id="alertBadgeDot" class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white animate-pulse"></span>
           </button>
 
           <!-- Tombol Login Mobile -->
@@ -192,15 +172,19 @@
       <!-- Baris Kartu Utama (2 Kartu Besar Berdampingan) -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-        <!-- KARTU 1: Cuaca Terkini Bandara Binaka -->
-        <div class="relative overflow-hidden rounded-[24px] p-6 text-white shadow-md bg-gradient-to-br from-[#005596] via-[#0B6CB5] to-[#2B8CBE]">
-          <!-- Ilustrasi Dekoratif Langit & Matahari/Awan -->
+        <!-- KARTU 1: Cuaca Terkini -->
+        <div class="relative overflow-hidden rounded-[24px] p-6 text-white shadow-md bg-gradient-to-br from-[#005596] via-[#0B6CB5] to-[#2B8CBE] flex flex-col justify-between">
           <div class="absolute -right-6 -top-6 w-40 h-40 rounded-full bg-amber-300/25 blur-xl pointer-events-none"></div>
-          <svg class="absolute right-3 top-6 w-36 h-32 opacity-90 pointer-events-none" viewBox="0 0 160 130" fill="none">
-            <circle cx="105" cy="45" r="24" fill="#FBBF24" />
-            <circle cx="105" cy="45" r="32" fill="#FBBF24" fill-opacity="0.25" />
-            <path d="M45 92H118C129.046 92 138 83.0457 138 72C138 61.5471 129.983 52.9675 119.749 52.0757C116.228 37.1319 102.815 26 86.8 26C68.1328 26 53 41.1328 53 59.8C53 60.5777 53.0263 61.3492 53.0781 62.1135C42.9056 63.4892 35 72.1982 35 82.75C35 87.8586 39.4772 92 45 92Z" fill="white" fill-opacity="0.92"/>
-          </svg>
+          
+          <!-- Ikon Cuaca Resmi BMKG / Fallback SVG -->
+          <div class="absolute right-5 top-6 pointer-events-none">
+            <img id="bmkgWeatherIcon" src="" alt="Ikon Cuaca BMKG" class="hidden w-24 h-24 object-contain drop-shadow-md" />
+            <svg id="fallbackWeatherSvg" class="w-32 h-28 opacity-90" viewBox="0 0 160 130" fill="none">
+              <circle cx="105" cy="45" r="24" fill="#FBBF24" />
+              <circle cx="105" cy="45" r="32" fill="#FBBF24" fill-opacity="0.25" />
+              <path d="M45 92H118C129.046 92 138 83.0457 138 72C138 61.5471 129.983 52.9675 119.749 52.0757C116.228 37.1319 102.815 26 86.8 26C68.1328 26 53 41.1328 53 59.8C53 60.5777 53.0263 61.3492 53.0781 62.1135C42.9056 63.4892 35 72.1982 35 82.75C35 87.8586 39.4772 92 45 92Z" fill="white" fill-opacity="0.92"/>
+            </svg>
+          </div>
 
           <!-- Header Kartu -->
           <div class="relative z-10 flex items-center gap-3">
@@ -209,82 +193,92 @@
             </div>
             <div>
               <h2 class="font-bold text-base leading-tight">Cuaca Terkini</h2>
-              <p class="text-xs text-blue-100">Bandara Binaka (WIMB)</p>
+              <p id="card1Subtitle" class="text-xs text-blue-100">Kota Gunungsitoli - Binaka</p>
             </div>
           </div>
 
           <!-- Suhu Utama -->
           <div class="relative z-10 my-6">
             <div class="flex items-start gap-2.5">
-              <span id="currentTemp" class="text-5xl font-extrabold tracking-tight">28°C</span>
-              <span class="mt-1.5 px-2.5 py-0.5 rounded-lg bg-white/20 backdrop-blur-sm text-xs font-semibold">
-                Terasa 31°C
+              <span id="currentTemp" class="text-5xl font-extrabold tracking-tight">--°C</span>
+              <span id="currentWeatherTime" class="mt-1.5 px-2.5 py-0.5 rounded-lg bg-white/20 backdrop-blur-sm text-xs font-semibold">
+                Memuat...
               </span>
             </div>
-            <p id="currentCondition" class="text-sm font-medium text-blue-50 mt-1">Cerah Berawan</p>
+            <p id="currentCondition" class="text-sm font-medium text-blue-50 mt-1">Mengambil data BMKG...</p>
           </div>
 
           <!-- 3 Sub-Kartu Parameter Bawah -->
           <div class="relative z-10 grid grid-cols-3 gap-2.5">
             <div class="bg-bmkg-slate/85 backdrop-blur-md rounded-2xl p-3 text-center">
-              <span class="block text-[11px] text-slate-300 font-medium">Tekanan</span>
-              <span id="currentPressure" class="block text-sm sm:text-base font-extrabold text-white mt-0.5">1010 mb</span>
+              <span class="block text-[11px] text-slate-300 font-medium">Angin</span>
+              <span id="currentSurfaceWind" class="block text-sm sm:text-base font-extrabold text-white mt-0.5">-- kt</span>
             </div>
             <div class="bg-bmkg-green rounded-2xl p-3 text-center shadow-sm">
-              <span class="block text-[11px] text-emerald-100 font-medium">Jarak Pandang</span>
-              <span id="currentVisibility" class="block text-sm sm:text-base font-extrabold text-white mt-0.5">8.0 km</span>
+              <span class="block text-[11px] text-emerald-100 font-medium">Curah Hujan</span>
+              <span id="currentRainfall" class="block text-sm sm:text-base font-extrabold text-white mt-0.5">-- mm</span>
             </div>
             <div class="bg-white text-bmkg-slate rounded-2xl p-3 text-center shadow-sm">
               <span class="block text-[11px] text-slate-500 font-medium">Kelembapan</span>
-              <span id="currentHumidity" class="block text-sm sm:text-base font-extrabold text-bmkg-blue mt-0.5">82%</span>
+              <span id="currentHumidity" class="block text-sm sm:text-base font-extrabold text-bmkg-blue mt-0.5">--%</span>
             </div>
           </div>
         </div>
 
         <!-- KARTU 2: Angin & Kondisi Gelombang Laut Nias -->
-        <div class="relative overflow-hidden rounded-[24px] p-6 text-white shadow-md bg-gradient-to-br from-[#007A5E] via-[#009B4C] to-[#27B36B]">
-          <!-- Ilustrasi Gelombang & Angin -->
-          <svg class="absolute right-2 top-5 w-36 h-32 opacity-30 pointer-events-none" viewBox="0 0 150 120" fill="none">
+        <div class="relative overflow-hidden rounded-[24px] p-6 text-white shadow-md bg-gradient-to-br from-[#007A5E] via-[#009B4C] to-[#27B36B] flex flex-col justify-between">
+          <svg class="absolute right-2 top-5 w-36 h-32 opacity-25 pointer-events-none" viewBox="0 0 150 120" fill="none">
             <path d="M10 45H95C103.284 45 110 38.2843 110 30C110 21.7157 103.284 15 95 15C87.8 15 81.8 20.1 80.3 26.9" stroke="white" stroke-width="6" stroke-linecap="round"/>
             <path d="M20 70H120C128.284 70 135 63.2843 135 55C135 46.7157 128.284 40 120 40" stroke="white" stroke-width="6" stroke-linecap="round"/>
             <path d="M5 95C25 85 45 105 65 95C85 85 105 105 125 95C135 90 142 92 148 95" stroke="white" stroke-width="6" stroke-linecap="round"/>
           </svg>
 
-          <!-- Header Kartu -->
-          <div class="relative z-10 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <i data-lucide="wind" class="w-5 h-5 text-white"></i>
+          <!-- Header Kartu Maritim -->
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <i data-lucide="waves" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-base leading-tight">Angin & Gelombang</h2>
+                <p class="text-xs text-emerald-100">Perairan Timur Kepulauan Nias</p>
+              </div>
             </div>
-            <div>
-              <h2 class="font-bold text-base leading-tight">Angin & Gelombang</h2>
-              <p class="text-xs text-emerald-100">Perairan Kepulauan Nias</p>
-            </div>
+            <span id="maritimeWeatherBadge" class="text-[11px] font-bold bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-lg">
+              Memuat...
+            </span>
           </div>
 
           <!-- Kecepatan Angin & Tinggi Gelombang -->
           <div class="relative z-10 my-6">
-            <div class="flex items-center gap-3">
-              <span id="windSpeed" class="text-5xl font-extrabold tracking-tight">12 kt</span>
-              <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-bmkg-slate text-xs font-extrabold uppercase tracking-wide">
-                Gelombang 1.25 m
+            <div class="flex flex-wrap items-center gap-3">
+              <span id="maritimeWindSpeed" class="text-4xl sm:text-5xl font-extrabold tracking-tight">-- kt</span>
+              <span id="maritimeWaveHeight" class="px-2.5 py-1 rounded-lg bg-amber-400 text-bmkg-slate text-xs font-extrabold uppercase tracking-wide">
+                Gelombang -- m
               </span>
             </div>
-            <p id="windDirection" class="text-sm font-medium text-emerald-50 mt-1">Arah Angin Dominan: Barat Daya</p>
+            <p id="maritimeWindDir" class="text-sm font-medium text-emerald-50 mt-1">Arah Angin & Arus: Memuat data...</p>
           </div>
 
-          <!-- Bar Indikator Skala Gelombang Laut -->
+          <!-- Bar Indikator Skala Gelombang Laut Dinamis -->
           <div class="relative z-10 bg-white rounded-2xl p-3.5 text-bmkg-slate shadow-sm">
             <div class="flex items-center justify-between text-[11px] font-bold mb-2">
-              <span class="text-bmkg-green">Tenang</span>
-              <span class="bg-bmkg-slate text-white px-2.5 py-0.5 rounded-md text-[10px] shadow">Sedang (1.25–2.5m)</span>
-              <span class="text-rose-600">Tinggi</span>
+              <span class="text-bmkg-green">Rendah (&lt;1.25m)</span>
+              <span id="maritimeWaveCatBadge" class="bg-bmkg-slate text-white px-2.5 py-0.5 rounded-md text-[10px] shadow">
+                Memuat Kategori...
+              </span>
+              <span class="text-rose-600">Tinggi (&gt;2.5m)</span>
             </div>
             <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-              <div class="w-1/3 bg-bmkg-green"></div>
-              <div class="w-1/3 bg-amber-400 relative">
-                <span class="absolute right-2 -top-0.5 w-3.5 h-3.5 rounded-full bg-bmkg-slate border-2 border-white"></span>
+              <div class="w-1/3 bg-bmkg-green relative">
+                <span id="waveMarkerLow" class="hidden absolute right-3 -top-0.5 w-3.5 h-3.5 rounded-full bg-bmkg-slate border-2 border-white"></span>
               </div>
-              <div class="w-1/3 bg-rose-500"></div>
+              <div class="w-1/3 bg-amber-400 relative">
+                <span id="waveMarkerMed" class="absolute left-1/2 -translate-x-1/2 -top-0.5 w-3.5 h-3.5 rounded-full bg-bmkg-slate border-2 border-white"></span>
+              </div>
+              <div class="w-1/3 bg-rose-500 relative">
+                <span id="waveMarkerHigh" class="hidden absolute left-3 -top-0.5 w-3.5 h-3.5 rounded-full bg-bmkg-slate border-2 border-white"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -301,7 +295,7 @@
               <h3 class="text-lg font-extrabold text-bmkg-slate leading-snug">
                 Bagaimana prakiraan<br/>cuaca hari ini?
               </h3>
-              <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5">Tren Suhu Udara (°C) — Wilayah Gunungsitoli</p>
+              <p id="chartSubtitle" class="text-xs text-slate-400 mt-0.5">Tren Suhu Udara (°C) — Data API BMKG</p>
             </div>
 
             <!-- 3 Tombol Tab Filter -->
@@ -327,11 +321,8 @@
                   <stop offset="100%" stop-color="#005596" stop-opacity="0.0" />
                 </linearGradient>
               </defs>
-              <!-- Area bawah kurva -->
               <path id="curveArea" d="M 35 65 C 95 65, 115 22, 155 22 C 195 22, 225 45, 265 45 C 305 45, 330 62, 365 62 L 365 95 L 35 95 Z" fill="url(#bmkgCurveGrad)" />
-              <!-- Garis kurva -->
               <path id="curveLine" d="M 35 65 C 95 65, 115 22, 155 22 C 195 22, 225 45, 265 45 C 305 45, 330 62, 365 62" fill="none" stroke="#005596" stroke-width="3" stroke-linecap="round" />
-              <!-- Titik Data -->
               <circle id="pt0" cx="35" cy="65" r="4.5" fill="#FFFFFF" stroke="#005596" stroke-width="2.5" />
               <circle id="pt1" cx="155" cy="22" r="6" fill="#009B4C" stroke="#FFFFFF" stroke-width="2.5" />
               <circle id="pt2" cx="265" cy="45" r="4.5" fill="#FFFFFF" stroke="#005596" stroke-width="2.5" />
@@ -339,23 +330,23 @@
             </svg>
           </div>
 
-          <!-- 4 Titik Waktu Standar BMKG -->
+          <!-- 4 Titik Waktu dari API BMKG -->
           <div class="grid grid-cols-4 gap-2 text-center pt-2 border-t border-slate-100">
             <div class="p-1.5 rounded-xl">
-              <span id="val0" class="block text-sm font-extrabold text-bmkg-slate">25°</span>
-              <span class="block text-[11px] font-medium text-slate-400">Pagi (07.00)</span>
+              <span id="val0" class="block text-sm font-extrabold text-bmkg-slate">--°</span>
+              <span id="time0" class="block text-[11px] font-medium text-slate-400">Slot 1</span>
             </div>
             <div class="p-1.5 rounded-xl bg-bmkg-blueLight/70">
-              <span id="val1" class="block text-sm font-extrabold text-bmkg-blue">31°</span>
-              <span class="block text-[11px] font-semibold text-bmkg-blue">Siang (13.00)</span>
+              <span id="val1" class="block text-sm font-extrabold text-bmkg-blue">--°</span>
+              <span id="time1" class="block text-[11px] font-semibold text-bmkg-blue">Slot 2</span>
             </div>
             <div class="p-1.5 rounded-xl">
-              <span id="val2" class="block text-sm font-extrabold text-bmkg-slate">27°</span>
-              <span class="block text-[11px] font-medium text-slate-400">Malam (19.00)</span>
+              <span id="val2" class="block text-sm font-extrabold text-bmkg-slate">--°</span>
+              <span id="time2" class="block text-[11px] font-medium text-slate-400">Slot 3</span>
             </div>
             <div class="p-1.5 rounded-xl">
-              <span id="val3" class="block text-sm font-extrabold text-bmkg-slate">24°</span>
-              <span class="block text-[11px] font-medium text-slate-400">Dini Hari</span>
+              <span id="val3" class="block text-sm font-extrabold text-bmkg-slate">--°</span>
+              <span id="time3" class="block text-[11px] font-medium text-slate-400">Slot 4</span>
             </div>
           </div>
         </div>
@@ -367,23 +358,21 @@
               Prakiraan Besok
             </span>
             <h3 id="tomorrowLocation" class="text-xl font-extrabold text-bmkg-slate mt-3">
-              Kota Gunungsitoli
+              Kota Gunungsitoli - Binaka
             </h3>
-            <p class="text-xs text-slate-600 mt-0.5">Selasa, 15 Des 2026</p>
+            <p id="tomorrowDateText" class="text-xs text-slate-600 mt-0.5">Besok (Data BMKG)</p>
           </div>
 
           <div class="mt-8 relative z-10">
-            <span id="tomorrowTemp" class="text-4xl font-extrabold text-bmkg-slate">26°C</span>
-            <p id="tomorrowDesc" class="text-sm font-semibold text-bmkg-green mt-1">Hujan Ringan Siang Hari</p>
+            <span id="tomorrowTemp" class="text-4xl font-extrabold text-bmkg-slate">--°C</span>
+            <p id="tomorrowDesc" class="text-sm font-semibold text-bmkg-green mt-1">Memuat prakiraan esok...</p>
           </div>
 
-          <!-- Ilustrasi Hujan / Payung BMKG -->
+          <!-- Ilustrasi Payung BMKG -->
           <svg class="absolute -right-2 -bottom-2 w-32 h-32 pointer-events-none" viewBox="0 0 120 120" fill="none">
-            <!-- Rintik hujan -->
             <line x1="25" y1="20" x2="20" y2="32" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
             <line x1="50" y1="15" x2="45" y2="27" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
             <line x1="90" y1="22" x2="85" y2="34" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
-            <!-- Payung Biru BMKG -->
             <path d="M35 65C35 45.67 50.67 30 70 30C89.33 30 105 45.67 105 65H35Z" fill="#005596"/>
             <path d="M70 30V95C70 100.523 65.5228 105 60 105C56 105 53 102 53 98" stroke="#0F2537" stroke-width="3.5" stroke-linecap="round"/>
           </svg>
@@ -391,148 +380,108 @@
 
       </section>
 
+      <!-- Footer Atribusi Resmi Data Terbuka BMKG -->
+      <footer class="text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 pt-2">
+        <p>Sumber Data Cuaca & Maritim: <strong>Badan Meteorologi, Klimatologi, dan Geofisika (BMKG)</strong></p>
+        <p>Wilayah Layanan: <span>Kepulauan Nias & Perairan Timur Pulau Nias</span></p>
+      </footer>
+
     </div>
   </main>
 
   <!-- =========================================================
-       3. KOLOM KANAN: PANEL DETAIL & PRAKIRAAN 5 HARI
+       3. KOLOM KANAN: PANEL DETAIL & PRAKIRAAN HARIAN
   ========================================================== -->
   <aside class="w-full lg:w-[340px] xl:w-[370px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200/80 p-6 flex flex-col justify-between gap-6 shrink-0">
 
     <div class="space-y-6">
-      <!-- Header Pemilih Lokasi & Suhu Ringkas -->
+      <!-- Header Pemilih Wilayah Kepulauan Nias -->
       <div class="flex items-center justify-between gap-3">
         <div>
-          <span class="block text-sm font-bold text-bmkg-slate">Senin, 14 Des</span>
+          <span id="todayDateLabel" class="block text-sm font-bold text-bmkg-slate">Hari Ini</span>
           <div class="relative inline-flex items-center mt-0.5">
-            <select id="regionSelect" onchange="changeRegion(this.value)" class="appearance-none bg-transparent text-xs font-semibold text-slate-500 hover:text-bmkg-blue pr-5 py-0.5 focus:outline-none cursor-pointer">
-              <option value="gunungsitoli">Kota Gunungsitoli</option>
-              <option value="nias">Kab. Nias (Gido)</option>
-              <option value="niasselatan">Kab. Nias Selatan (Teluk Dalam)</option>
-              <option value="niasutara">Kab. Nias Utara (Lotu)</option>
-              <option value="niasbarat">Kab. Nias Barat (Lahomi)</option>
+            <select id="regionSelect" onchange="changeRegion(this.value)" class="appearance-none bg-transparent text-xs font-semibold text-slate-600 hover:text-bmkg-blue pr-5 py-0.5 focus:outline-none cursor-pointer">
+              <option value="12.78.04.2012">Kota Gunungsitoli - Binaka</option>
+              <option value="12.04.06.2028">Kab. Nias - Gido</option>
+              <option value="12.14.32.2003">Kab. Nias Selatan - Teluk Dalam</option>
+              <option value="12.24.01.2012">Kab. Nias Utara - Lotu</option>
+              <option value="12.25.02.2021">Kab. Nias Barat - Sirombu</option>
             </select>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-bmkg-blue absolute right-0 pointer-events-none"></i>
           </div>
         </div>
-        <span id="rightPanelTemp" class="text-3xl font-extrabold text-bmkg-blue">28°C</span>
+        <span id="rightPanelTemp" class="text-3xl font-extrabold text-bmkg-blue">--°C</span>
       </div>
 
-      <!-- Grafik Busur Matahari (Sunrise & Sunset) -->
+      <!-- Grafik Busur Matahari (Sunrise & Sunset — Dinamis dengan SunCalc.js) -->
       <div class="bg-bmkg-canvas rounded-2xl p-4">
         <div class="relative w-full h-24 flex items-center justify-center">
           <svg class="w-full h-full overflow-visible" viewBox="0 0 260 90">
             <!-- Garis Horizon -->
             <line x1="20" y1="75" x2="240" y2="75" stroke="#CBD5E1" stroke-width="1.5" />
-            <!-- Busur Putus-putus -->
+            <!-- Busur Lintasan Penuh -->
             <path d="M 40 75 A 90 65 0 0 1 220 75" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" />
-            <!-- Busur Aktif -->
-            <path d="M 40 75 A 90 65 0 0 1 155 15" fill="none" stroke="#009B4C" stroke-width="2.5" />
+            <!-- Busur Progres Aktif -->
+            <path id="sunArcActive" d="M 40 75 A 90 65 0 0 1 130 10" fill="none" stroke="#009B4C" stroke-width="2.5" />
             <!-- Titik Horizon -->
             <circle cx="40" cy="75" r="3.5" fill="#005596" />
             <circle cx="220" cy="75" r="3.5" fill="#94A3B8" />
-            <!-- Ikon Matahari -->
-            <circle cx="155" cy="15" r="9" fill="#FBBF24" fill-opacity="0.3" />
-            <circle cx="155" cy="15" r="5" fill="#F59E0B" />
+            <!-- Ikon Matahari Dinamis -->
+            <circle id="sunHalo" cx="130" cy="10" r="9" fill="#FBBF24" fill-opacity="0.35" />
+            <circle id="sunDot" cx="130" cy="10" r="5" fill="#F59E0B" />
           </svg>
         </div>
         <div class="flex items-center justify-between text-xs mt-1 px-2">
           <div>
             <span class="block text-slate-400 text-[11px]">Matahari Terbit</span>
-            <span class="font-bold text-bmkg-slate">06.18 WIB</span>
+            <span id="sunriseTime" class="font-bold text-bmkg-slate">--.-- WIB</span>
+          </div>
+          <div class="text-center">
+            <span id="sunStatusText" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Siang</span>
           </div>
           <div class="text-right">
             <span class="block text-slate-400 text-[11px]">Matahari Terbenam</span>
-            <span class="font-bold text-bmkg-slate">18.24 WIB</span>
+            <span id="sunsetTime" class="font-bold text-bmkg-slate">--.-- WIB</span>
           </div>
         </div>
       </div>
 
-      <!-- Banner Status Peringatan Dini / Indeks UV -->
-      <div class="bg-bmkg-slate text-white rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+      <!-- Banner Status Info Maritim & Arus Laut -->
+      <div onclick="toggleAlertModal()" class="cursor-pointer bg-bmkg-slate hover:bg-slate-800 transition-colors text-white rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
         <div class="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
-          <i data-lucide="sun" class="w-6 h-6"></i>
+          <i data-lucide="compass" class="w-6 h-6"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="text-base font-extrabold">7 UVI</span>
-            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-400 text-bmkg-slate">
-              Tinggi
+            <span class="text-sm font-extrabold">Info Maritim</span>
+            <span id="maritimeWavePill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-400 text-bmkg-slate">
+              Sedang
             </span>
           </div>
-          <p class="text-xs text-slate-300 truncate mt-0.5">
-            Peringatan Dini: Nihil Cuaca Ekstrem
+          <p id="maritimeBannerSummary" class="text-xs text-slate-300 truncate mt-0.5">
+            Memuat informasi gelombang & arus laut...
           </p>
         </div>
       </div>
 
-      <!-- Prakiraan Cuaca 5 Hari ke Depan -->
+      <!-- Prakiraan Cuaca Beberapa Hari Ke Depan -->
       <div>
-        <h3 class="text-base font-extrabold text-bmkg-slate mb-3">Prakiraan 5 Hari</h3>
-        <div class="space-y-2.5">
-          <!-- Hari 1 -->
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-bmkg-canvas/80 hover:bg-bmkg-blueLight/50 transition-colors">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-bmkg-blue shadow-xs">
-                <i data-lucide="cloud-rain" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <span class="block text-xs font-bold text-bmkg-slate">Selasa, 15 Des</span>
-                <span class="block text-[11px] text-slate-500">Hujan Ringan</span>
-              </div>
-            </div>
-            <span class="text-xs font-extrabold text-bmkg-blue">24° / 30°</span>
-          </div>
-
-          <!-- Hari 2 -->
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-bmkg-canvas/80 hover:bg-bmkg-blueLight/50 transition-colors">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-amber-500 shadow-xs">
-                <i data-lucide="cloud-sun" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <span class="block text-xs font-bold text-bmkg-slate">Rabu, 16 Des</span>
-                <span class="block text-[11px] text-slate-500">Cerah Berawan</span>
-              </div>
-            </div>
-            <span class="text-xs font-extrabold text-bmkg-blue">25° / 31°</span>
-          </div>
-
-          <!-- Hari 3 -->
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-bmkg-canvas/80 hover:bg-bmkg-blueLight/50 transition-colors">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-slate-500 shadow-xs">
-                <i data-lucide="cloud" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <span class="block text-xs font-bold text-bmkg-slate">Kamis, 17 Des</span>
-                <span class="block text-[11px] text-slate-500">Berawan</span>
-              </div>
-            </div>
-            <span class="text-xs font-extrabold text-bmkg-blue">24° / 30°</span>
-          </div>
-
-          <!-- Hari 4 -->
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-bmkg-canvas/80 hover:bg-bmkg-blueLight/50 transition-colors">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-bmkg-green shadow-xs">
-                <i data-lucide="cloud-drizzle" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <span class="block text-xs font-bold text-bmkg-slate">Jumat, 18 Des</span>
-                <span class="block text-[11px] text-slate-500">Hujan Lokal</span>
-              </div>
-            </div>
-            <span class="text-xs font-extrabold text-bmkg-blue">23° / 29°</span>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-bmkg-slate">Prakiraan Harian</h3>
+          <span class="text-[11px] text-slate-400">API BMKG</span>
+        </div>
+        <div id="dailyForecastList" class="space-y-2.5">
+          <div class="p-3 rounded-2xl bg-bmkg-canvas text-xs text-slate-400 text-center">
+            Memuat prakiraan harian BMKG...
           </div>
         </div>
       </div>
     </div>
 
     <!-- Tombol Aksi Utama -->
-    <button onclick="alert('Mengarahkan ke halaman Prakiraan Cuaca Lengkap 7 Hari per Kecamatan di Kepulauan Nias...')" class="w-full py-3.5 px-4 rounded-2xl bg-bmkg-blue hover:bg-bmkg-blueDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-bmkg-blue/20 transition-all cursor-pointer">
-      <i data-lucide="calendar-days" class="w-4 h-4"></i>
-      <span>Lihat Prakiraan 7 Hari</span>
+    <button onclick="refreshAllData()" class="w-full py-3.5 px-4 rounded-2xl bg-bmkg-blue hover:bg-bmkg-blueDark text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-bmkg-blue/20 transition-all cursor-pointer">
+      <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+      <span>Perbarui Data BMKG</span>
     </button>
 
   </aside>
@@ -581,18 +530,12 @@
 
       <form onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">NIP / Email Dinas BMKG</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">User</label>
           <input type="text" required placeholder="Contoh: 199504122019021001" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-bmkg-blue/30 focus:border-bmkg-blue" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
           <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-bmkg-blue/30 focus:border-bmkg-blue" />
-        </div>
-        <div class="flex items-center justify-between text-xs">
-          <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
-            <input type="checkbox" class="rounded text-bmkg-blue" /> Ingat perangkat ini
-          </label>
-          <span class="text-bmkg-blue font-semibold">Akses RBAC Terproteksi</span>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-bmkg-green hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer">
           Masuk ke Ruang Kerja Operasional
@@ -602,179 +545,28 @@
   </div>
 
   <!-- =========================================================
-       MODAL NOTIFIKASI PERINGATAN DINI
+       MODAL DETAIL INFO MARITIM (TERISI DARI JSON MARITIM)
   ========================================================== -->
   <div id="alertModal" class="hidden fixed inset-0 bg-bmkg-slate/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2 text-amber-600">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-          <h3 class="font-extrabold text-base text-bmkg-slate">Informasi Peringatan Dini</h3>
+        <div class="flex items-center gap-2 text-bmkg-blue">
+          <i data-lucide="waves" class="w-5 h-5"></i>
+          <h3 class="font-extrabold text-base text-bmkg-slate">Detail Prakiraan Maritim</h3>
         </div>
         <button onclick="toggleAlertModal()" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-slate-700 space-y-2">
-        <p class="font-bold text-amber-800">Waspada Gelombang Sedang (1.25 – 2.50 m)</p>
-        <p>Berlaku untuk wilayah Perairan Barat Kepulauan Nias dan Samudera Hindia Barat Nias hingga pukul 19.00 WIB. Harap perhatikan keselamatan pelayaran perahu nelayan dan kapal tongkang.</p>
-        <p class="text-[11px] text-slate-500 pt-1">Sumber: Prakirawan Stamet Kelas II Binaka</p>
+      <div class="bg-bmkg-blueLight/60 border border-bmkg-blue/20 rounded-2xl p-4 text-xs text-slate-700 space-y-2">
+        <p id="modalMaritimeTitle" class="font-bold text-bmkg-blue">Perairan Timur Kepulauan Nias</p>
+        <p id="modalMaritimeDesc" class="leading-relaxed">Memuat detail kondisi gelombang, angin, dan arus laut...</p>
+        <p id="modalMaritimeValid" class="text-[11px] text-slate-500 pt-1">Sumber: Stasiun Meteorologi Maritim Belawan - BMKG</p>
       </div>
     </div>
   </div>
 
-  <script>
-    // Inisialisasi Ikon Lucide
-    lucide.createIcons();
-
-    // Data Simulasi Wilayah Kepulauan Nias
-    const regionData = {
-      gunungsitoli: {
-        name: 'Kota Gunungsitoli',
-        temp: '28°C',
-        condition: 'Cerah Berawan',
-        pressure: '1010 mb',
-        visibility: '8.0 km',
-        humidity: '82%',
-        tomorrowTemp: '26°C',
-        tomorrowDesc: 'Hujan Ringan Siang Hari',
-        chartTemp: ['25°', '31°', '27°', '24°']
-      },
-      nias: {
-        name: 'Kab. Nias (Gido)',
-        temp: '27°C',
-        condition: 'Berawan Tebal',
-        pressure: '1009 mb',
-        visibility: '7.5 km',
-        humidity: '86%',
-        tomorrowTemp: '25°C',
-        tomorrowDesc: 'Hujan Sedang Sore Hari',
-        chartTemp: ['24°', '29°', '26°', '23°']
-      },
-      niasselatan: {
-        name: 'Kab. Nias Selatan (Teluk Dalam)',
-        temp: '29°C',
-        condition: 'Cerah Berawan',
-        pressure: '1011 mb',
-        visibility: '9.0 km',
-        humidity: '79%',
-        tomorrowTemp: '28°C',
-        tomorrowDesc: 'Berawan Sepanjang Hari',
-        chartTemp: ['26°', '32°', '28°', '25°']
-      },
-      niasutara: {
-        name: 'Kab. Nias Utara (Lotu)',
-        temp: '28°C',
-        condition: 'Hujan Lokal',
-        pressure: '1010 mb',
-        visibility: '6.5 km',
-        humidity: '88%',
-        tomorrowTemp: '26°C',
-        tomorrowDesc: 'Hujan Ringan Pagi Hari',
-        chartTemp: ['24°', '30°', '26°', '24°']
-      },
-      niasbarat: {
-        name: 'Kab. Nias Barat (Lahomi)',
-        temp: '27°C',
-        condition: 'Berawan',
-        pressure: '1009 mb',
-        visibility: '7.0 km',
-        humidity: '85%',
-        tomorrowTemp: '25°C',
-        tomorrowDesc: 'Hujan Disertai Angin Kencang',
-        chartTemp: ['24°', '29°', '25°', '23°']
-      }
-    };
-
-    function changeRegion(key) {
-      const data = regionData[key];
-      if (!data) return;
-      document.getElementById('currentTemp').textContent = data.temp;
-      document.getElementById('rightPanelTemp').textContent = data.temp;
-      document.getElementById('currentCondition').textContent = data.condition;
-      document.getElementById('currentPressure').textContent = data.pressure;
-      document.getElementById('currentVisibility').textContent = data.visibility;
-      document.getElementById('currentHumidity').textContent = data.humidity;
-      document.getElementById('tomorrowLocation').textContent = data.name;
-      document.getElementById('tomorrowTemp').textContent = data.tomorrowTemp;
-      document.getElementById('tomorrowDesc').textContent = data.tomorrowDesc;
-      document.getElementById('chartSubtitle').textContent = `Tren Suhu Udara (°C) — Wilayah ${data.name}`;
-
-      data.chartTemp.forEach((val, idx) => {
-        document.getElementById(`val${idx}`).textContent = val;
-      });
-    }
-
-    function filterKecamatan(query) {
-      const q = query.toLowerCase().trim();
-      const select = document.getElementById('regionSelect');
-      for (const [key, val] of Object.entries(regionData)) {
-        if (val.name.toLowerCase().includes(q) && q.length > 2) {
-          select.value = key;
-          changeRegion(key);
-          break;
-        }
-      }
-    }
-
-    // Switch Tab Grafik Harian (Suhu, Hujan, Angin)
-    function switchChart(type, btn) {
-      document.querySelectorAll('.chart-tab').forEach(el => {
-        el.classList.remove('active', 'bg-bmkg-blue', 'text-white', 'shadow-sm');
-        el.classList.add('text-slate-500');
-      });
-      btn.classList.add('active', 'bg-bmkg-blue', 'text-white', 'shadow-sm');
-      btn.classList.remove('text-slate-500');
-
-      const subtitle = document.getElementById('chartSubtitle');
-      const curveLine = document.getElementById('curveLine');
-      const curveArea = document.getElementById('curveArea');
-
-      if (type === 'temp') {
-        subtitle.textContent = 'Tren Suhu Udara (°C) — Wilayah Gunungsitoli';
-        ['25°', '31°', '27°', '24°'].forEach((v, i) => document.getElementById(`val${i}`).textContent = v);
-        curveLine.setAttribute('d', 'M 35 65 C 95 65, 115 22, 155 22 C 195 22, 225 45, 265 45 C 305 45, 330 62, 365 62');
-        curveArea.setAttribute('d', 'M 35 65 C 95 65, 115 22, 155 22 C 195 22, 225 45, 265 45 C 305 45, 330 62, 365 62 L 365 95 L 35 95 Z');
-        curveLine.setAttribute('stroke', '#005596');
-      } else if (type === 'rain') {
-        subtitle.textContent = 'Intensitas Curah Hujan (mm) — Wilayah Gunungsitoli';
-        ['0 mm', '5 mm', '12 mm', '2 mm'].forEach((v, i) => document.getElementById(`val${i}`).textContent = v);
-        curveLine.setAttribute('d', 'M 35 80 C 95 80, 115 55, 155 55 C 195 55, 225 20, 265 20 C 305 20, 330 70, 365 70');
-        curveArea.setAttribute('d', 'M 35 80 C 95 80, 115 55, 155 55 C 195 55, 225 20, 265 20 C 305 20, 330 70, 365 70 L 365 95 L 35 95 Z');
-        curveLine.setAttribute('stroke', '#009B4C');
-      } else if (type === 'wind') {
-        subtitle.textContent = 'Kecepatan Angin Permukaan (Knot) — Wilayah Gunungsitoli';
-        ['8 kt', '15 kt', '12 kt', '7 kt'].forEach((v, i) => document.getElementById(`val${i}`).textContent = v);
-        curveLine.setAttribute('d', 'M 35 68 C 95 68, 115 28, 155 28 C 195 28, 225 42, 265 42 C 305 42, 330 75, 365 75');
-        curveArea.setAttribute('d', 'M 35 68 C 95 68, 115 28, 155 28 C 195 28, 225 42, 265 42 C 305 42, 330 75, 365 75 L 365 95 L 35 95 Z');
-        curveLine.setAttribute('stroke', '#0284C7');
-      }
-    }
-
-    function setActiveNav(btn) {
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-    }
-
-    function openLoginModal() {
-      document.getElementById('loginModal').classList.remove('hidden');
-    }
-
-    function closeLoginModal() {
-      document.getElementById('loginModal').classList.add('hidden');
-    }
-
-    function toggleAlertModal() {
-      document.getElementById('alertModal').classList.toggle('hidden');
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      alert('Autentikasi berhasil! Mengarahkan ke Portal Operasional Internal (/portal/dashboard)...');
-      closeLoginModal();
-    }
-  </script>
+  <!-- File JavaScript Terpisah -->
+  <script src="static/app.js"></script>
 </body>
 </html>
-
-
