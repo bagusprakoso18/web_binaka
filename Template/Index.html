@@ -405,8 +405,9 @@
         </div>
 
         <!-- KANAN (5 kolom): Kartu Sorotan Prakiraan Besok -->
-        <div
-          class="lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 bg-gradient-to-br from-[#DDF3E6] to-[#CBEAD9] border border-emerald-200/70 flex flex-col justify-between">
+        <!-- KANAN (5 kolom): Kartu Sorotan Prakiraan Besok -->
+        <div id="tomorrowCard"
+          class="lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 bg-gradient-to-br from-[#DDF3E6] to-[#CBEAD9] border border-emerald-200/70 flex flex-col justify-between transition-all duration-300">
           <div>
             <span class="inline-block text-xs font-bold text-bmkg-green bg-white/80 px-3 py-1 rounded-full">
               Prakiraan Besok
@@ -422,18 +423,8 @@
             <p id="tomorrowDesc" class="text-sm font-semibold text-bmkg-green mt-1">Memuat prakiraan esok...</p>
           </div>
 
-          <!-- Ilustrasi Payung BMKG -->
-          <svg class="absolute -right-2 -bottom-2 w-32 h-32 pointer-events-none" viewBox="0 0 120 120" fill="none">
-            <line x1="25" y1="20" x2="20" y2="32" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round"
-              opacity="0.4" />
-            <line x1="50" y1="15" x2="45" y2="27" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round"
-              opacity="0.4" />
-            <line x1="90" y1="22" x2="85" y2="34" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round"
-              opacity="0.4" />
-            <path d="M35 65C35 45.67 50.67 30 70 30C89.33 30 105 45.67 105 65H35Z" fill="#005596" />
-            <path d="M70 30V95C70 100.523 65.5228 105 60 105C56 105 53 102 53 98" stroke="#0F2537" stroke-width="3.5"
-              stroke-linecap="round" />
-          </svg>
+          <!-- Kontainer Ilustrasi Dinamis Sesuai Kondisi Cuaca -->
+          <div id="tomorrowIllustration" class="absolute -right-2 -bottom-2 w-32 h-32 pointer-events-none"></div>
         </div>
 
       </section>
