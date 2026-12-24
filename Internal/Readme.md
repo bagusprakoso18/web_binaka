@@ -3,6 +3,7 @@
 * rencana fitur : Dasboard Operasional harian, Operasional Meteo, Operasional Teknisi, Operasional TU, 
 * bahasa pemograman : PHP
 * database : SQL
+coba komit
 
 # Plans fitur tree
 portal-binaka/
@@ -30,6 +31,7 @@ portal-binaka/
 |   |── Tata Usaha
 |       |── index.php         # fitur untuk tata usaha (form surat masuk keluar, dll)
 |       └── store-tu.php       # simpan ke database sesuai kebutuhan TU 
+
 ├── uploads/
 │   ├── covers/
 │   └── documents/
