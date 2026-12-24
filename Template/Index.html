@@ -404,27 +404,29 @@
           </div>
         </div>
 
-        <!-- KANAN (5 kolom): Kartu Sorotan Prakiraan Besok -->
-        <!-- KANAN (5 kolom): Kartu Sorotan Prakiraan Besok -->
-        <div id="tomorrowCard"
+        <!-- KANAN (5 kolom): Kartu Sorotan Prakiraan Hari Ini -->
+        <div id="todayCard"
           class="lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 bg-gradient-to-br from-[#DDF3E6] to-[#CBEAD9] border border-emerald-200/70 flex flex-col justify-between transition-all duration-300">
-          <div>
-            <span class="inline-block text-xs font-bold text-bmkg-green bg-white/80 px-3 py-1 rounded-full">
-              Prakiraan Besok
+
+          <!-- Teks Atas (di depan gambar: z-10) -->
+          <div class="relative z-10">
+            <span class="inline-block text-xs font-bold text-bmkg-green bg-white/90 px-3 py-1 rounded-full shadow-xs">
+              Prakiraan Hari Ini
             </span>
-            <h3 id="tomorrowLocation" class="text-xl font-extrabold text-bmkg-slate mt-3">
+            <h3 id="todayLocation" class="text-xl font-extrabold text-bmkg-slate mt-3">
               Kota Gunungsitoli - Binaka
             </h3>
-            <p id="tomorrowDateText" class="text-xs text-slate-600 mt-0.5">Besok (Data BMKG)</p>
+            <p id="todayDateText" class="text-xs text-slate-700 mt-0.5">Hari Ini (Data BMKG)</p>
           </div>
 
+          <!-- Teks Bawah (di depan gambar: z-10) -->
           <div class="mt-8 relative z-10">
-            <span id="tomorrowTemp" class="text-4xl font-extrabold text-bmkg-slate">--°C</span>
-            <p id="tomorrowDesc" class="text-sm font-semibold text-bmkg-green mt-1">Memuat prakiraan esok...</p>
+            <span id="todayTemp" class="text-4xl font-extrabold text-bmkg-slate">--°C</span>
+            <p id="todayDesc" class="text-sm font-semibold text-bmkg-green mt-1">Memuat prakiraan hari ini...</p>
           </div>
 
-          <!-- Kontainer Ilustrasi Dinamis Sesuai Kondisi Cuaca -->
-          <div id="tomorrowIllustration" class="absolute -right-2 -bottom-2 w-32 h-32 pointer-events-none"></div>
+          <!-- Kontainer Ilustrasi FULL Background (di belakang tulisan: z-0) -->
+          <div id="todayIllustration" class="absolute inset-0 w-full h-full z-0 pointer-events-none"></div>
         </div>
 
       </section>

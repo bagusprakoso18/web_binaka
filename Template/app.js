@@ -1,5 +1,6 @@
 /* =========================================================
    SCRIPT UTAMA — DASHBOARD CUACA & MARITIM STAMET BINAKA
+   File: static/app.js
 ========================================================= */
 
 // Inisialisasi ikon Lucide
@@ -21,10 +22,10 @@ const niasRegions = {
 
 // Data cadangan apabila API terblokir CORS saat pengujian lokal
 const fallbackWeatherSlots = [
-  { local_datetime: '2026-12-16 07:00:00', t: 24, hu: 99, ws: 1.7, wd: 'SW', tp: 0.1, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-am.svg' },
-  { local_datetime: '2026-12-16 13:00:00', t: 29, hu: 79, ws: 7.3, wd: 'SW', tp: 0.6, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-am.svg' },
-  { local_datetime: '2026-12-16 19:00:00', t: 25, hu: 97, ws: 5.2, wd: 'E', tp: 1.3, weather_desc: 'Hujan Ringan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/hujan ringan-pm.svg' },
-  { local_datetime: '2026-12-17 01:00:00', t: 24, hu: 98, ws: 4.0, wd: 'E', tp: 0.8, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-pm.svg' }
+  { datetime: '2026-12-16T00:00:00Z', local_datetime: '2026-12-16 07:00:00', t: 24, hu: 99, ws: 1.7, wd: 'SW', tp: 0.1, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-am.svg' },
+  { datetime: '2026-12-16T06:00:00Z', local_datetime: '2026-12-16 13:00:00', t: 29, hu: 79, ws: 7.3, wd: 'SW', tp: 0.6, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-am.svg' },
+  { datetime: '2026-12-16T12:00:00Z', local_datetime: '2026-12-16 19:00:00', t: 25, hu: 97, ws: 5.2, wd: 'E', tp: 1.3, weather_desc: 'Hujan Ringan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/hujan ringan-pm.svg' },
+  { datetime: '2026-12-16T18:00:00Z', local_datetime: '2026-12-17 01:00:00', t: 24, hu: 98, ws: 4.0, wd: 'E', tp: 0.8, weather_desc: 'Berawan', image: 'https://api-apps.bmkg.go.id/storage/icon/cuaca/berawan-pm.svg' }
 ];
 
 // =========================================================
@@ -68,6 +69,7 @@ function updateSunCalc(lat, lon) {
     statusBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
   }
 
+  // Hitung koordinat (x, y) pada elips busur SVG: pusat (130, 75), radius rx=90, ry=65
   const angle = Math.PI * (1 - progress);
   const sunX = 130 + 90 * Math.cos(angle);
   const sunY = 75 - 65 * Math.sin(angle);
@@ -88,9 +90,9 @@ async function fetchPublicWeather(adm4Code) {
   currentAdm4 = adm4Code;
   const regionInfo = niasRegions[adm4Code] || { label: 'Kota Gunungsitoli - Binaka', lat: 1.2833, lon: 97.6167 };
 
-  // Gunakan label lokal pilihan dropdown tanpa kode maupun nama kelurahan API
+  // Gunakan label lokal pilihan dropdown tanpa menampilkan kode maupun nama kelurahan API
   document.getElementById('card1Subtitle').textContent = regionInfo.label;
-  document.getElementById('tomorrowLocation').textContent = regionInfo.label;
+  document.getElementById('todayLocation').textContent = regionInfo.label;
   updateSunCalc(regionInfo.lat, regionInfo.lon);
 
   const apiUrl = `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${adm4Code}`;
@@ -112,25 +114,43 @@ async function fetchPublicWeather(adm4Code) {
     const daftarHari = json.data[0].cuaca;
     const semuaJam = daftarHari.flat();
 
-    // Cari slot waktu paling mendekati jam sekarang
+    // Cari indeks slot waktu yang paling dekat dengan jam saat ini
     const nowTimestamp = Date.now();
-    let activeIndex = semuaJam.findIndex(item => new Date(item.datetime).getTime() >= nowTimestamp);
-    if (activeIndex === -1) activeIndex = 0;
+    let nearestIdx = 0;
+    let minDiff = Infinity;
 
-    currentSlots = semuaJam.slice(activeIndex);
-    if (currentSlots.length < 4) currentSlots = semuaJam;
+    semuaJam.forEach((item, idx) => {
+      const itemTime = new Date(item.datetime).getTime();
+      const diff = Math.abs(itemTime - nowTimestamp);
+      if (diff < minDiff) {
+        minDiff = diff;
+        nearestIdx = idx;
+      }
+    });
 
-    const terkini = currentSlots[0];
+    // Mulai tampilan 4 slot dari 1 slot sebelumnya (jika tersedia) agar posisi aktif terlihat di tengah
+    const startIdx = Math.max(0, Math.min(nearestIdx - 1, semuaJam.length - 4));
+    currentSlots = semuaJam.slice(startIdx, startIdx + 4);
+    if (currentSlots.length < 4) currentSlots = semuaJam.slice(0, 4);
+
+    const terkini = semuaJam[nearestIdx] || currentSlots[0];
     renderCurrentWeatherCard(terkini);
     renderTrendChart('temp');
 
-    // Render Kartu Prakiraan Besok (daftarHari[1])
-    if (daftarHari[1] && daftarHari[1].length > 0) {
-      const besokSiang = daftarHari[1][Math.min(3, daftarHari[1].length - 1)];
-      document.getElementById('tomorrowTemp').textContent = `${besokSiang.t}°C`;
-      document.getElementById('tomorrowDesc').textContent = besokSiang.weather_desc;
-      document.getElementById('tomorrowDateText').textContent = besokSiang.local_datetime.split(' ')[0];
-    }
+    // Render Kartu Prakiraan Hari Ini + Ilustrasi Dinamis
+    const todayInfo = (daftarHari[0] && daftarHari[0].length > 0) ? terkini : currentSlots[0];
+    document.getElementById('todayTemp').textContent = `${todayInfo.t}°C`;
+    document.getElementById('todayDesc').textContent = todayInfo.weather_desc;
+
+    const tglHariIni = new Date().toLocaleDateString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+    document.getElementById('todayDateText').textContent = tglHariIni;
+    renderTodayIllustration(todayInfo.weather_desc);
 
     renderDailyList(daftarHari);
     document.getElementById('lastUpdateText').textContent = `• Prakiraan: ${terkini.local_datetime} WIB`;
@@ -144,8 +164,10 @@ async function fetchPublicWeather(adm4Code) {
     currentSlots = fallbackWeatherSlots;
     renderCurrentWeatherCard(fallbackWeatherSlots[0]);
     renderTrendChart('temp');
-    document.getElementById('tomorrowTemp').textContent = '26°C';
-    document.getElementById('tomorrowDesc').textContent = 'Hujan Ringan';
+
+    document.getElementById('todayTemp').textContent = `${fallbackWeatherSlots[0].t}°C`;
+    document.getElementById('todayDesc').textContent = fallbackWeatherSlots[0].weather_desc;
+    renderTodayIllustration(fallbackWeatherSlots[0].weather_desc);
   }
 }
 
@@ -158,6 +180,7 @@ function renderCurrentWeatherCard(item) {
   const curahHujan = (item.tp !== null && item.tp !== undefined) ? `${item.tp} mm` : '0 mm';
   document.getElementById('currentRainfall').textContent = curahHujan;
 
+  // Konversi ws (km/jam) ke Knot (1 knot = 1.852 km/jam)
   const windKt = Math.round((item.ws || 0) / 1.852);
   document.getElementById('currentSurfaceWind').textContent = `${windKt} kt (${item.wd || '-'})`;
 
@@ -173,6 +196,47 @@ function renderCurrentWeatherCard(item) {
   } else {
     iconImg.classList.add('hidden');
     fallbackSvg.classList.remove('hidden');
+  }
+}
+
+// Ilustrasi Dinamis Kartu Prakiraan Hari Ini (dari folder static/images/)
+function renderTodayIllustration(weatherDesc) {
+  const container = document.getElementById('todayIllustration');
+  const card = document.getElementById('todayCard');
+  if (!container) return;
+
+  const desc = (weatherDesc || '').toLowerCase();
+  let imgFile = 'berawan.png';
+  let cardGradient = 'from-[#DDF3E6] to-[#CBEAD9] border-emerald-200/70';
+
+  if (desc.includes('petir') || desc.includes('guntur')) {
+    imgFile = 'badai.png';
+    cardGradient = 'from-[#E2E8F0] to-[#CBD5E1] border-slate-300/80';
+  } else if (desc.includes('hujan')) {
+    imgFile = 'hujan.png';
+    cardGradient = 'from-[#DCEEFB] to-[#C3E2F7] border-sky-200/80';
+  } else if (desc.includes('cerah berawan')) {
+    imgFile = 'berawan.png';
+    cardGradient = 'from-[#FEF3C7] to-[#DDF3E6] border-amber-200/70';
+  } else if (desc.includes('cerah')) {
+    imgFile = 'cerah.png';
+    cardGradient = 'from-[#FEF3C7] to-[#FDE68A] border-amber-300/70';
+  } else if (desc.includes('kabut') || desc.includes('kabur') || desc.includes('asap')) {
+    imgFile = 'kabut.png';
+    cardGradient = 'from-[#E2E8F0] to-[#F1F5F9] border-slate-300/70';
+  }
+
+  container.innerHTML = `
+    <img
+      src="static/img/${imgFile}"
+      alt="${weatherDesc || 'Ilustrasi Cuaca'}"
+     />
+    <!-- Lapisan gradasi transparan di sisi kiri agar tulisan tetap mudah dibaca -->
+    <div class="absolute inset-0 bg-gradient-to-r from-white/80 via-white/35 to-transparent"></div>
+  `;
+
+  if (card) {
+    card.className = `lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 bg-gradient-to-br ${cardGradient} border flex flex-col justify-between transition-all duration-300`;
   }
 }
 
@@ -282,7 +346,7 @@ async function fetchMaritimeData() {
 }
 
 // =========================================================
-// 3. GRAFIK TREN HARIAN INTERAKTIF (KURVA & TITIK DINAMIS)
+// 3. GRAFIK TREN HARIAN INTERAKTIF (KURVA, TITIK & HIGHLIGHT)
 // =========================================================
 function switchChart(type, btn) {
   document.querySelectorAll('.chart-tab').forEach(el => {
@@ -347,7 +411,6 @@ function renderTrendChart(type) {
       strokeColor = '#0284C7';
     }
 
-    // Terapkan kelas highlight pada kotak aktif vs kotak biasa
     if (boxEl) {
       if (i === activeSlotIdx) {
         boxEl.className = 'p-1.5 rounded-xl bg-bmkg-blueLight/80 ring-1 ring-bmkg-blue/30 transition-all';
@@ -361,7 +424,7 @@ function renderTrendChart(type) {
     }
   });
 
-  // 2. Hitung posisi koordinat (x, y) pada kanvas SVG
+  // 2. Hitung posisi koordinat (x, y) pada kanvas SVG (viewBox 400x100)
   const xCoords = [35, 145, 255, 365];
   const minVal = Math.min(...values);
   const maxVal = Math.max(...values);
@@ -373,7 +436,7 @@ function renderTrendChart(type) {
     return { x: xCoords[idx], y: Number(y.toFixed(1)) };
   });
 
-  // 3. Perbarui posisi titik & sorot titik yang sesuai dengan jam saat ini
+  // 3. Perbarui posisi keempat titik <circle id="pt0..pt3">
   points.forEach((pt, idx) => {
     const circle = document.getElementById(`pt${idx}`);
     if (!circle) return;
@@ -391,7 +454,7 @@ function renderTrendChart(type) {
     }
   });
 
-  // 4. Bangun kurva Bezier halus
+  // 4. Bangun kurva Bezier halus melewati tepat di tengah setiap titik
   let linePath = `M ${points[0].x} ${points[0].y}`;
   for (let i = 0; i < points.length - 1; i++) {
     const midX = (points[i].x + points[i + 1].x) / 2;
@@ -403,6 +466,7 @@ function renderTrendChart(type) {
   curveLine.setAttribute('stroke', strokeColor);
   curveArea.setAttribute('d', areaPath);
 }
+
 // =========================================================
 // 4. INTERAKSI UI & KONTROL WILAYAH
 // =========================================================
@@ -420,94 +484,6 @@ function filterKecamatan(query) {
       changeRegion(option.value);
       break;
     }
-  }
-}
-// =========================================================
-// ILUSTRASI DINAMIS KARTU PRAKIRAAN BESOK
-// =========================================================
-function renderTomorrowIllustration(weatherDesc) {
-  const container = document.getElementById('tomorrowIllustration');
-  const card = document.getElementById('tomorrowCard');
-  if (!container) return;
-
-  const desc = (weatherDesc || '').toLowerCase();
-  let svgMarkup = '';
-  let cardGradient = 'from-[#DDF3E6] to-[#CBEAD9] border-emerald-200/70';
-
-  if (desc.includes('petir') || desc.includes('guntur')) {
-    // 1. Hujan Petir
-    cardGradient = 'from-[#E2E8F0] to-[#CBD5E1] border-slate-300/80';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <path d="M28 72H94C103.941 72 112 63.9411 112 54C112 44.5924 104.785 36.8707 95.574 36.0681C92.405 22.6187 80.333 12.6 65.92 12.6C49.119 12.6 35.5 26.2195 35.5 43.02C35.5 43.72 35.524 44.414 35.57 45.102C26.415 46.34 19.3 54.178 19.3 63.675C19.3 68.273 23.33 72 28 72Z" fill="#0F2537"/>
-        <path d="M64 62L48 86H62L55 110L78 80H63L64 62Z" fill="#F59E0B"/>
-        <line x1="34" y1="82" x2="29" y2="96" stroke="#005596" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="86" y1="82" x2="81" y2="96" stroke="#005596" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>`;
-  } else if (desc.includes('hujan')) {
-    // 2. Hujan (Ringan / Sedang / Lebat) -> Payung BMKG + Rintik Hujan
-    cardGradient = 'from-[#DCEEFB] to-[#C3E2F7] border-sky-200/80';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <line x1="25" y1="20" x2="20" y2="32" stroke="#005596" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-        <line x1="50" y1="15" x2="45" y2="27" stroke="#005596" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-        <line x1="90" y1="22" x2="85" y2="34" stroke="#005596" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-        <line x1="32" y1="78" x2="27" y2="90" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-        <line x1="96" y1="76" x2="91" y2="88" stroke="#009B4C" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
-        <path d="M35 65C35 45.67 50.67 30 70 30C89.33 30 105 45.67 105 65H35Z" fill="#005596"/>
-        <path d="M70 30V95C70 100.523 65.5228 105 60 105C56 105 53 102 53 98" stroke="#0F2537" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>`;
-  } else if (desc.includes('cerah berawan')) {
-    // 3. Cerah Berawan -> Matahari Kuning + Awan Putih/Biru
-    cardGradient = 'from-[#FEF3C7] to-[#DDF3E6] border-amber-200/70';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <circle cx="78" cy="44" r="20" fill="#FBBF24"/>
-        <circle cx="78" cy="44" r="27" fill="#FBBF24" fill-opacity="0.25"/>
-        <path d="M26 88H88C97.389 88 105 80.3888 105 71C105 62.115 98.186 54.822 89.486 54.064C86.494 41.362 75.093 31.9 61.48 31.9C45.613 31.9 32.75 44.763 32.75 60.63C32.75 61.291 32.772 61.947 32.816 62.596C24.17 63.766 17.5 71.168 17.5 80.138C17.5 84.48 21.306 88 26 88Z" fill="#FFFFFF"/>
-        <path d="M32 94H94" stroke="#005596" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
-      </svg>`;
-  } else if (desc.includes('cerah')) {
-    // 4. Cerah Penuh -> Matahari Bersinar Hangat
-    cardGradient = 'from-[#FEF3C7] to-[#FDE68A] border-amber-300/70';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <circle cx="68" cy="64" r="24" fill="#F59E0B"/>
-        <circle cx="68" cy="64" r="34" fill="#FBBF24" fill-opacity="0.3"/>
-        <g stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round">
-          <line x1="68" y1="20" x2="68" y2="30"/>
-          <line x1="68" y1="98" x2="68" y2="108"/>
-          <line x1="24" y1="64" x2="34" y2="64"/>
-          <line x1="102" y1="64" x2="112" y2="64"/>
-          <line x1="37" y1="33" x2="44" y2="40"/>
-          <line x1="92" y1="88" x2="99" y2="95"/>
-          <line x1="99" y1="33" x2="92" y2="40"/>
-          <line x1="44" y1="88" x2="37" y2="95"/>
-        </g>
-      </svg>`;
-  } else if (desc.includes('kabut') || desc.includes('kabur') || desc.includes('asap')) {
-    // 5. Kabut / Udara Kabur -> Awan + Garis Kabut Horizontal
-    cardGradient = 'from-[#E2E8F0] to-[#F1F5F9] border-slate-300/70';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <path d="M30 66H88C96.837 66 104 58.8366 104 50C104 41.638 97.587 34.774 89.399 34.06C86.583 22.105 75.852 13.2 63.04 13.2C48.106 13.2 36 25.306 36 40.24C36 40.862 36.021 41.48 36.062 42.091C27.925 43.192 21.6 50.159 21.6 58.6C21.6 62.687 25.182 66 30 66Z" fill="#94A3B8"/>
-        <line x1="22" y1="78" x2="98" y2="78" stroke="#005596" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
-        <line x1="32" y1="90" x2="104" y2="90" stroke="#009B4C" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
-        <line x1="18" y1="102" x2="86" y2="102" stroke="#64748B" stroke-width="3.5" stroke-linecap="round" opacity="0.4"/>
-      </svg>`;
-  } else {
-    // 6. Default: Berawan / Berawan Tebal -> Awan Bertumpuk Khas BMKG
-    cardGradient = 'from-[#DDF3E6] to-[#CBEAD9] border-emerald-200/70';
-    svgMarkup = `
-      <svg class="w-full h-full" viewBox="0 0 120 120" fill="none">
-        <path d="M44 64H96C104.284 64 111 57.2843 111 49C111 41.161 104.988 34.726 97.311 34.057C94.671 22.849 84.611 14.5 72.6 14.5C58.6 14.5 47.25 25.85 47.25 39.85C47.25 40.433 47.27 41.012 47.309 41.585C39.68 42.617 33.8 49.149 33.8 57.063C33.8 60.894 37.158 64 41.675 64H44Z" fill="#005596" opacity="0.85"/>
-        <path d="M24 88H86C95.389 88 103 80.3888 103 71C103 62.115 96.186 54.822 87.486 54.064C84.494 41.362 73.093 31.9 59.48 31.9C43.613 31.9 30.75 44.763 30.75 60.63C30.75 61.291 30.772 61.947 30.816 62.596C22.17 63.766 15.5 71.168 15.5 80.138C15.5 84.48 19.306 88 24 88Z" fill="#FFFFFF"/>
-      </svg>`;
-  }
-
-  container.innerHTML = svgMarkup;
-  if (card) {
-    card.className = `lg:col-span-5 relative overflow-hidden rounded-[24px] p-6 bg-gradient-to-br ${cardGradient} border flex flex-col justify-between transition-all duration-300`;
   }
 }
 
