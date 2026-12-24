@@ -1,3 +1,36 @@
 #   Untuk aplikasi Internal
 * web-ops : Stasiun Meteorologi Kelas II Binaka
 * rencana fitur : Dasboard Operasional harian, Operasional Meteo, Operasional Teknisi, Operasional TU, 
+* bahasa pemograman : PHP
+* database : SQL
+
+# Plans fitur tree
+portal-binaka/
+├── config/
+│   └── database.php          # Koneksi PDO
+├── includes/
+│   ├── auth.php              # Cek sesi login & role
+│   ├── helpers.php           # Fungsi badge status, format tanggal, slug
+│   ├── header.php            # Top header HTML + profil petugas
+│   ├── sidebar.php           # Navigasi kiri
+│   └── footer.php            # Penutup HTML + lucide.createIcons()
+├── modules/
+│   ├── dashboard/
+│   │   ├── index.php         # Ringkasan 4 kartu + widget utama
+│   │   └── queries.php       # Query statistik dashboard
+│   ├── logbook/
+│   │   ├── index.php         # Tabel logbook shift (menampilkan form untuk dina obs, forcast, dan teknisi)
+│   │   └── store.php         # Tambah catatan shift
+│   ├── alat/
+│   │   ├── index.php         # Status & pemeliharaan ALOPTAMA
+│   │   └── update.php        # Ubah status alat
+│   |── konten/
+│   |   ├── index.php         # Daftar konten & form editor untuk upload konten buletin
+│   |   └── proses.php        # Upload cover/PDF & simpan konten
+|   |── Tata Usaha
+|       |── index.php         # fitur untuk tata usaha (form surat masuk keluar, dll)
+|       └── store-tu.php       # simpan ke database sesuai kebutuhan TU 
+├── uploads/
+│   ├── covers/
+│   └── documents/
+└── index.php                 # Redirect ke modules/dashboard/index.php
