@@ -3,7 +3,6 @@
 * rencana fitur : Dasboard Operasional harian, Operasional Meteo, Operasional Teknisi, Operasional TU, 
 * bahasa pemograman : PHP
 * database : SQL
-coba komit
 
 # Plans fitur tree
 portal-binaka/
