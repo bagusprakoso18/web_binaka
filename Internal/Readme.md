@@ -39,4 +39,5 @@ portal-binaka/
 
 # Database plan
 ## 1. Operasional Meteorologi : OBS (Dinas Pagi, Dinas Siang & Dinas Malam); Forcaster (Pagi & Malam)
-**tabel plans dinas Observasi** 
+** 1.1 tabel plans dinas Observasi** 
+
