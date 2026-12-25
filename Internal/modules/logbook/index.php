@@ -4,6 +4,16 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/helpers.php';
 require_once __DIR__ . '/queries.php';
 
+// Pengaman ekstra: saring 'Pagi Biru' jika query DELETE di database belum sempat dijalankan,
+// lalu hitung ulang total & persentase progres agar akurat.
+$items = array_values(array_filter(
+    $items,
+    fn($i) => strcasecmp(trim((string)$i['nama_item']), 'Pagi Biru') !== 0
+));
+$totalItems   = count($items);
+$checkedItems = count(array_filter($items, fn($i) => (int)$i['is_checked'] === 1));
+$progressPct  = $totalItems > 0 ? round(($checkedItems / $totalItems) * 100) : 0;
+
 $pageTitle      = 'Log Book Observasi';
 $activeMenu     = 'logbook';
 $headerTitle    = 'LOG BOOK OBSERVASI HARIAN';
@@ -21,7 +31,7 @@ include __DIR__ . '/../../includes/sidebar.php';
 
     <!-- BARIS FILTER TANGGAL, TAB SHIFT, & AKSI -->
     <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <!-- Tab 3 Shift (Navigasi URL dengan tanggal yang sama) -->
+      <!-- Tab 3 Shift -->
       <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit">
         <?php
         $tabs = [
@@ -64,7 +74,7 @@ include __DIR__ . '/../../includes/sidebar.php';
       <input type="hidden" name="tanggal" value="<?= htmlspecialchars($tanggal) ?>" />
       <input type="hidden" name="shift" value="<?= htmlspecialchars($activeShift) ?>" />
 
-      <!-- RINGKASAN PROGRES, PETUGAS SHIFT, & VERIFIKATOR (1 FORM SAJA) -->
+      <!-- RINGKASAN PROGRES, PENANGGUNG JAWAB SHIFT, & 1 FORM PETUGAS VERIFIKATOR -->
       <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
           <div>
@@ -92,10 +102,13 @@ include __DIR__ . '/../../includes/sidebar.php';
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Penanggung Jawab Shift</label>
-          <select name="petugas_id" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
-            <option value="">— Pilih Petugas —</option>
+          <select id="selectPetugasShift" name="petugas_id" onchange="syncPetugasItem()"
+                  class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
+            <option value="" data-nama="">— Pilih Petugas —</option>
             <?php foreach ($daftarPegawai as $pgw): ?>
-              <option value="<?= $pgw['id'] ?>" <?= (int)$petugasId === (int)$pgw['id'] ? 'selected' : '' ?>>
+              <option value="<?= $pgw['id'] ?>"
+                      data-nama="<?= htmlspecialchars($pgw['nama_lengkap']) ?>"
+                      <?= (int)$petugasId === (int)$pgw['id'] ? 'selected' : '' ?>>
                 <?= htmlspecialchars($pgw['nama_lengkap'] . ($pgw['jabatan'] ? ' — ' . $pgw['jabatan'] : '')) ?>
               </option>
             <?php endforeach; ?>
@@ -104,7 +117,8 @@ include __DIR__ . '/../../includes/sidebar.php';
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Petugas Verifikator</label>
-          <select name="verifikator_id" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
+          <select name="verifikator_id"
+                  class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
             <option value="">— Pilih Verifikator —</option>
             <?php foreach ($daftarPegawai as $pgw): ?>
               <option value="<?= $pgw['id'] ?>" <?= (int)$verifikatorId === (int)$pgw['id'] ? 'selected' : '' ?>>
@@ -138,49 +152,72 @@ include __DIR__ . '/../../includes/sidebar.php';
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                <?php foreach ($items as $idx => $item):
-                    $itemId    = (int)$item['item_id'];
-                    $isChecked = (int)$item['is_checked'] === 1;
-                    $rowCls    = $isChecked ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-slate-50';
-                ?>
-                  <tr class="obs-row <?= $rowCls ?> transition">
-                    <td class="py-2.5 px-4 text-center font-semibold text-slate-400"><?= $idx + 1 ?></td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-800"><?= htmlspecialchars($item['nama_item']) ?></td>
-                    <td class="py-2.5 px-3">
-                      <?php if ($item['tipe_input'] === 'select'):
-                          $opsi = array_map('trim', explode(',', (string)$item['opsi_select']));
-                      ?>
-                        <select name="nilai[<?= $itemId ?>]"
-                                class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
-                          <?php foreach ($opsi as $opt): ?>
-                            <option value="<?= htmlspecialchars($opt) ?>" <?= $item['nilai'] === $opt ? 'selected' : '' ?>>
-                              <?= htmlspecialchars($opt) ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      <?php else: ?>
-                        <input type="<?= $item['tipe_input'] === 'number' ? 'number' : 'text' ?>"
-                               name="nilai[<?= $itemId ?>]"
-                               value="<?= htmlspecialchars($item['nilai']) ?>"
-                               placeholder="<?= $item['tipe_input'] === 'number' ? '00' : 'Isi keterangan...' ?>"
-                               class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30" />
-                      <?php endif; ?>
-                    </td>
-                    <td class="py-2.5 px-4 text-center">
-                      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                        <input type="checkbox"
-                               name="checked[<?= $itemId ?>]"
-                               value="1"
-                               <?= $isChecked ? 'checked' : '' ?>
-                               onchange="recalcProgress(this)"
-                               class="obs-check w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-                        <span class="chk-label text-[10px] font-bold <?= $isChecked ? 'text-emerald-700' : 'text-slate-400' ?>">
-                          <?= $isChecked ? 'TRUE' : 'FALSE' ?>
-                        </span>
-                      </label>
+                <?php if (empty($items)): ?>
+                  <tr>
+                    <td colspan="4" class="py-6 text-center text-slate-400">
+                      Belum ada master item untuk shift ini di database.
                     </td>
                   </tr>
-                <?php endforeach; ?>
+                <?php else: ?>
+                  <?php foreach ($items as $idx => $item):
+                      $itemId        = (int)$item['item_id'];
+                      $isChecked     = (int)$item['is_checked'] === 1;
+                      $isItemPetugas = stripos($item['nama_item'], 'Petugas Dinas') === 0;
+                      $rowCls        = $isChecked ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-slate-50';
+                  ?>
+                    <tr class="obs-row <?= $rowCls ?> transition">
+                      <td class="py-2.5 px-4 text-center font-semibold text-slate-400"><?= $idx + 1 ?></td>
+                      <td class="py-2.5 px-3 font-semibold text-slate-800">
+                        <?= htmlspecialchars($item['nama_item']) ?>
+                        <?php if ($isItemPetugas): ?>
+                          <span class="ml-1.5 text-[10px] font-medium text-[#0066B2] bg-sky-50 px-2 py-0.5 rounded-md">
+                            Otomatis
+                          </span>
+                        <?php endif; ?>
+                      </td>
+                      <td class="py-2.5 px-3">
+                        <?php if ($isItemPetugas): ?>
+                          <input type="text"
+                                 name="nilai[<?= $itemId ?>]"
+                                 value="<?= htmlspecialchars($item['nilai']) ?>"
+                                 readonly
+                                 placeholder="Pilih Penanggung Jawab Shift di atas..."
+                                 class="input-petugas-dinas w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed focus:outline-none" />
+                        <?php elseif ($item['tipe_input'] === 'select'):
+                            $opsi = array_map('trim', explode(',', (string)$item['opsi_select']));
+                        ?>
+                          <select name="nilai[<?= $itemId ?>]"
+                                  class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
+                            <?php foreach ($opsi as $opt): ?>
+                              <option value="<?= htmlspecialchars($opt) ?>" <?= $item['nilai'] === $opt ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($opt) ?>
+                              </option>
+                            <?php endforeach; ?>
+                          </select>
+                        <?php else: ?>
+                          <input type="<?= $item['tipe_input'] === 'number' ? 'number' : 'text' ?>"
+                                 name="nilai[<?= $itemId ?>]"
+                                 value="<?= htmlspecialchars($item['nilai']) ?>"
+                                 placeholder="<?= $item['tipe_input'] === 'number' ? '00' : 'Isi keterangan...' ?>"
+                                 class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30" />
+                        <?php endif; ?>
+                      </td>
+                      <td class="py-2.5 px-4 text-center">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                          <input type="checkbox"
+                                 name="checked[<?= $itemId ?>]"
+                                 value="1"
+                                 <?= $isChecked ? 'checked' : '' ?>
+                                 onchange="recalcProgress(this)"
+                                 class="obs-check <?= $isItemPetugas ? 'check-petugas-dinas' : '' ?> w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                          <span class="chk-label text-[10px] font-bold <?= $isChecked ? 'text-emerald-700' : 'text-slate-400' ?>">
+                            <?= $isChecked ? 'TRUE' : 'FALSE' ?>
+                          </span>
+                        </label>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
               </tbody>
             </table>
           </div>
@@ -261,6 +298,31 @@ include __DIR__ . '/../../includes/sidebar.php';
     document.getElementById('progressText').textContent = `${done} / ${total} (${pct}%)`;
     document.getElementById('progressBar').style.width = `${pct}%`;
   }
+
+  function syncPetugasItem() {
+    const sel = document.getElementById('selectPetugasShift');
+    if (!sel) return;
+
+    const opt = sel.options[sel.selectedIndex];
+    const namaPegawai = opt ? (opt.getAttribute('data-nama') || '') : '';
+
+    document.querySelectorAll('.input-petugas-dinas').forEach(inp => {
+      inp.value = namaPegawai;
+      const row = inp.closest('.obs-row');
+      const chk = row ? row.querySelector('.check-petugas-dinas') : null;
+      if (chk) {
+        chk.checked = namaPegawai !== '';
+        recalcProgress(chk);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const inp = document.querySelector('.input-petugas-dinas');
+    if (inp && inp.value.trim() === '') {
+      syncPetugasItem();
+    }
+  });
 </script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
