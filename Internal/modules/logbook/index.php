@@ -26,7 +26,7 @@ include __DIR__ . '/../../includes/sidebar.php';
 <div class="flex-1 flex flex-col min-w-0">
   <?php include __DIR__ . '/../../includes/topbar.php'; ?>
 
-  <main class="p-6 space-y-5 max-w-7xl w-full mx-auto">
+  <main class="px-4 sm:px-5 py-5 space-y-5 w-full">
     <?= showFlash() ?>
 
     <!-- BARIS FILTER TANGGAL, TAB SHIFT, & AKSI -->

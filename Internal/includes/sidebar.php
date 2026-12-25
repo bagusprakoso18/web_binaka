@@ -5,7 +5,7 @@ $baseUrl    = '/internal'; // Sesuaikan dengan nama folder di htdocs/www Anda
 $navMenus = [
     'dashboard' => ['label' => 'Dashboard Operasional', 'icon' => 'layout-grid',  'url' => "$baseUrl/modules/dashboard/index.php"],
     'logbook'   => ['label' => 'Logbook Obs',           'icon' => 'clipboard-list','url' => "$baseUrl/modules/logbook/index.php"],
-    'alat'      => ['label' => 'Status ALOPTAMA',       'icon' => 'file-check-2', 'url' => "$baseUrl/modules/alat/index.php"],
+    'alat'      => ['label' => 'Status ALOPTAMA',       'icon' => 'file-check-2', 'url' => "$baseUrl/modules/teknisi/index.php"],
     'cms'       => ['label' => 'Upload Berita',         'icon' => 'building-2',   'url' => "$baseUrl/modules/cms/index.php"],
     'taf'       => ['label' => 'TAF Verifikator',       'icon' => 'newspaper',    'url' => "$baseUrl/modules/taf/index.php"],
 ];
