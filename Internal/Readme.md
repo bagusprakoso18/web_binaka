@@ -2,7 +2,7 @@
 * web-ops : Stasiun Meteorologi Kelas II Binaka
 * rencana fitur : Dasboard Operasional harian, Operasional Meteo, Operasional Teknisi, Operasional TU, 
 * bahasa pemograman : PHP
-* database : SQL
+* database : MySQL
 
 # Plans fitur tree
 portal-binaka/
@@ -37,6 +37,13 @@ portal-binaka/
                                 surat masuk
 
 # Database plan
+* database-name : web-ops
+* database : mysql
 ## 1. Operasional Meteorologi : OBS (Dinas Pagi, Dinas Siang & Dinas Malam); Forcaster (Pagi & Malam)
-** 1.1 tabel plans dinas Observasi** 
+### 1.1 tabel plans dinas Observasi ###
+**1.1.1 Tabel Pegawai** 
+**1.1.1 Tabel Pegawai** 
+**1.1.1 Tabel Pegawai** 
+
+
 
