@@ -35,7 +35,15 @@ portal-binaka/
 │   └── documents/
 └── index.php                 # Redirect ke modules/dashboard/index.php dasboard harian menampilkan resume operasional pengiriman sandi, kondisi ALOPTAMA,
                                 surat masuk
-
+* **Area Internal (Terproteksi Login):**
+  * `/login` — Halaman Autentikasi Pegawai
+  * `/web-ops/dashboard` — Ringkasan Operasional & Status Alat
+  * `/web-ops/log-obs` — Logbook Shift dinas obs
+  * `/web-ops/log-forcast` — Logbook Shift dinas forcast
+  * `/web-ops/log-teknisi` — Logbook Shift dinas teknisi
+  * `/web-ops/tata-Usaha` — Pencatatan surat keluar masuk
+  * `/web-ops/submit-konten` — Manajemen Berita, Buletin & Profil Instansi
+  * `/web-ops/pengguna` — Manajemen Akun & Hak Akses RBAC (khusus admin)
 # Database plan
 * database-name : web-ops
 * database : mysql
