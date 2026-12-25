@@ -34,4 +34,8 @@ portal-binaka/
 ├── uploads/
 │   ├── covers/
 │   └── documents/
-└── index.php                 # Redirect ke modules/dashboard/index.php
+└── index.php                 # Redirect ke modules/dashboard/index.php dasboard harian menampilkan resume operasional pengiriman sandi, kondisi ALOPTAMA,
+                                surat masuk
+
+# Database plan
+* Operasional Meteorologi : OBS (Dinas Pagi, Dinas Siang & Dinas Malam); Forcaster (Pagi & Malam) 
