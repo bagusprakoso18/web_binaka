@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Book Observasi — Portal Operasional Stamet Binaka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F1F5F9; }
+    .tab-btn.active {
+      background-color: #0066B2;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px -2px rgba(0, 102, 178, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex text-slate-800">
+
+  <!-- =========================================================
+       SIDEBAR KIRI (KONSISTEN DENGAN DASHBOARD OPERASIONAL)
+  ========================================================== -->
+  <aside class="hidden lg:flex flex-col justify-between w-56 bg-[#0B253A] text-slate-300 shrink-0 sticky top-0 h-screen">
+    <div>
+      <div class="p-5 flex flex-col items-center border-b border-white/10">
+        <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center font-extrabold text-[#005596] text-xs mb-1.5">
+          BMKG
+        </div>
+        <span class="text-xs font-bold tracking-widest text-white">STAMET BINAKA</span>
+      </div>
+
+      <div class="p-3 space-y-1">
+        <p class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">Operasional</p>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-[11px] text-center transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          Dashboard Operasional
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-[11px] text-center transition">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+          Rilis Peringatan Dini
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl bg-[#0066B2] text-white text-[11px] font-semibold text-center shadow">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          Logbook Shift / Observer
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-[11px] text-center transition">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          Status &amp; Pemeliharaan Alat
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-[11px] text-center transition">
+          <i data-lucide="badge-check" class="w-4 h-4"></i>
+          Verifikasi Layanan Publik
+        </a>
+        <a href="#" class="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-[11px] text-center transition">
+          <i data-lucide="newspaper" class="w-4 h-4"></i>
+          CMS Web &amp; Buletin
+        </a>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-white/10 flex justify-center">
+      <a href="#" class="p-2 rounded-lg hover:bg-white/10 text-slate-300" title="Keluar">
+        <i data-lucide="log-out" class="w-5 h-5"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       KONTEN UTAMA
+  ========================================================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- TOP HEADER -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-lg font-extrabold text-slate-900 tracking-tight">
+          LOG BOOK OBSERVASI HARIAN
+        </h1>
+        <p class="text-xs text-slate-500">Pencatatan &amp; Verifikasi Checklist Shift Dinas Pagi, Siang, dan Malam</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-[#005596]/10 text-[#005596] flex items-center justify-center font-bold text-xs">
+          SB
+        </div>
+        <div class="leading-tight">
+          <p class="text-xs font-bold text-slate-800">Sandro Bima</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.5 rounded">OBSERVER</span>
+            <span class="text-[10px] text-slate-500">NIP: 199504122019021001</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="p-6 space-y-5 max-w-7xl w-full mx-auto">
+
+      <!-- BARIS FILTER TANGGAL, TAB SHIFT, & AKSI -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Tab 3 Shift -->
+        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit">
+          <button onclick="switchShift('PAGI', this)" class="tab-btn active px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="sunrise" class="w-3.5 h-3.5"></i> Dinas Pagi
+          </button>
+          <button onclick="switchShift('SIANG', this)" class="tab-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i> Dinas Siang
+          </button>
+          <button onclick="switchShift('MALAM', this)" class="tab-btn px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i> Dinas Malam
+          </button>
+        </div>
+
+        <!-- Kontrol Tanggal & Status -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600">Tanggal:</label>
+            <input type="date" id="tanggalObs" value="2026-12-25"
+              class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30" />
+          </div>
+          <span id="shiftStatusBadge" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+            Status: DRAFT
+          </span>
+          <button onclick="window.print()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak
+          </button>
+        </div>
+      </section>
+
+      <!-- RINGKASAN PROGRES SHIFT -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold text-slate-500">Shift Aktif</p>
+            <p id="summaryShiftTitle" class="text-base font-extrabold text-slate-900 mt-0.5">DINAS PAGI</p>
+            <p id="summaryShiftTime" class="text-[11px] text-slate-500">07:00 – 14:00 WIB</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0066B2] flex items-center justify-center">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="flex items-center justify-between text-[11px] font-semibold mb-2">
+            <span class="text-slate-500">Progres Checklist (TRUE)</span>
+            <span id="progressText" class="text-emerald-700 font-bold">0 / 0 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Penanggung Jawab Shift (`pegawai_id`)</label>
+          <select id="petugasShift" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
+            <option value="1">Sandro Bima — Observer</option>
+            <option value="2">Andi Setiawan, S.Tr.Met. — Forecaster</option>
+            <option value="3">Maya Lestari, S.Kom. — Pranata Komputer</option>
+            <option value="4">Budi Santoso — Observer</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- TABEL CHECKLIST LOG BOOK + PANEL NOTA DINAS -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+        <!-- KIRI (8 Kolom): Tabel Checklist Dinamis -->
+        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-[#0066B2]"></i>
+              Daftar Item Observasi
+            </h2>
+            <span class="text-[11px] text-slate-400">Centang kolom status jika tugas sudah selesai</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4 font-bold w-10 text-center">#</th>
+                  <th class="py-3 px-3 font-bold">Item Observasi</th>
+                  <th class="py-3 px-3 font-bold w-48">Nilai / Keterangan</th>
+                  <th class="py-3 px-3 font-bold w-24 text-center">Status</th>
+                  <th class="py-3 px-4 font-bold w-40">Petugas Verifikasi</th>
+                </tr>
+              </thead>
+              <tbody id="checklistBody" class="divide-y divide-slate-100">
+                <!-- Diisi otomatis oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- KANAN (4 Kolom): Nota Dinas & Tombol Simpan -->
+        <div class="xl:col-span-4 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i>
+              Nota Dinas &amp; Serah Terima
+            </h2>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Nota Dinas</label>
+              <textarea id="notaDinas" rows="6"
+                placeholder="Tuliskan kendala peralatan, kondisi cuaca khusus, atau pesan serah terima ke shift berikutnya..."
+                class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30"></textarea>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+              <div class="flex justify-between">
+                <span>Status saat ini:</span>
+                <strong class="text-amber-700">DRAFT</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Terakhir disimpan:</span>
+                <strong id="lastSavedText">Belum disimpan</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-1">
+              <button onclick="saveLogbook('SELESAI')"
+                class="w-full py-2.5 rounded-xl bg-[#0066B2] hover:bg-[#004f8c] text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                Simpan &amp; Tandai Shift Selesai
+              </button>
+              <button onclick="saveLogbook('DRAFT')"
+                class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                Simpan sebagai Draft
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Info Singkat -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-[11px] text-emerald-800 space-y-1">
+            <p class="font-bold flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5"></i> Panduan Pengisian
+            </p>
+            <p>Untuk kolom angka seperti <strong>Sinop</strong>, <strong>Metar</strong>, atau <strong>WXREV</strong>, isi dengan dua digit (misal: <code>09</code>, <code>12</code>, <code>00</code>). Pastikan kotak centang diubah ke <strong>TRUE</strong> setelah data terkirim.</p>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       DATA TEMPLATE 3 SHIFT & LOGIKA INTERAKTIF
+  ========================================================== -->
+  <script>
+    const shiftConfig = {
+      PAGI: {
+        title: 'DINAS PAGI',
+        time: '07:00 – 14:00 WIB',
+        items: [
+          { name: 'Petugas Dinas Pagi', type: 'text', value: 'Sandro Bima', checked: true, verifier: 'Sandro Bima' },
+          { name: 'Pagi Biru', type: 'text', value: 'Biru', checked: true, verifier: '' },
+          { name: 'Sinop AAXX 00 UTC', type: 'number', value: '09', checked: true, verifier: '' },
+          { name: 'Sinop AAXX 03 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim Sandi Pibal 00 UTC', type: 'number', value: '00', checked: true, verifier: '' },
+          { name: 'Form FDIH 07.00 LT', type: 'select', options: ['Terkirim', 'Belum Terkirim'], value: 'Terkirim', checked: true, verifier: '' },
+          { name: 'Jumlah Metar', type: 'number', value: '12', checked: true, verifier: '' },
+          { name: 'Jumlah Speci', type: 'number', value: '00', checked: true, verifier: '' },
+          { name: 'Jumlah Met Report', type: 'number', value: '12', checked: true, verifier: '' },
+          { name: 'Jumlah Special Report', type: 'number', value: '00', checked: true, verifier: '' },
+          { name: 'Kirim WXREV', type: 'number', value: '10', checked: true, verifier: '' },
+          { name: 'Kirim Evaluasi Harian', type: 'number', value: '10', checked: true, verifier: '' },
+          { name: 'Input BMKGSOFT V2', type: 'select', options: ['Sudah Lengkap', 'Belum Lengkap'], value: 'Sudah Lengkap', checked: true, verifier: '' },
+          { name: 'Pengamatan Pibal 06 UTC', type: 'select', options: ['Diamati', 'Tidak Diamati'], value: 'Diamati', checked: false, verifier: '' },
+          { name: 'Petugas Keamanan', type: 'text', value: '', checked: true, verifier: '' }
+        ]
+      },
+      SIANG: {
+        title: 'DINAS SIANG',
+        time: '14:00 – 21:00 WIB',
+        items: [
+          { name: 'Petugas Dinas Siang', type: 'text', value: '', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 06 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 09 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim TAF 11 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim Sandi Pibal 06 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Form FDIH 13.00 LT', type: 'select', options: ['Terkirim', 'Belum Terkirim'], value: 'Belum Terkirim', checked: false, verifier: '' },
+          { name: 'Jumlah Metar', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Speci', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Met Report', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Special Report', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Input BMKGSOFT V2', type: 'select', options: ['Sudah Lengkap', 'Belum Lengkap'], value: 'Belum Lengkap', checked: false, verifier: '' },
+          { name: 'Pengamatan Pibal 12 UTC', type: 'select', options: ['Diamati', 'Tidak Diamati'], value: 'Tidak Diamati', checked: false, verifier: '' },
+          { name: 'Petugas Keamanan', type: 'text', value: '', checked: false, verifier: '' }
+        ]
+      },
+      MALAM: {
+        title: 'DINAS MALAM',
+        time: '21:00 – 07:00 WIB',
+        items: [
+          { name: 'Petugas Dinas Malam', type: 'text', value: '', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 12 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 15 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 18 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Sinop AAXX 21 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim TAF 18 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim TAF 23 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Kirim Sandi Pibal 12 UTC', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Form FDIH 18.00 LT', type: 'select', options: ['Terkirim', 'Belum Terkirim'], value: 'Belum Terkirim', checked: false, verifier: '' },
+          { name: 'Check FDIH 07,13,18 LT', type: 'select', options: ['Sudah Dicek', 'Belum Dicek'], value: 'Belum Dicek', checked: false, verifier: '' },
+          { name: 'Hitung dan Input pias matahari', type: 'text', value: '', checked: false, verifier: '' },
+          { name: 'Jumlah Metar', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Speci', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Met Report', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Jumlah Special Report', type: 'number', value: '00', checked: false, verifier: '' },
+          { name: 'Data WXREV dan Ev. Harian', type: 'text', value: '', checked: false, verifier: '' },
+          { name: 'Input BMKGSOFT V2', type: 'select', options: ['Sudah Lengkap', 'Belum Lengkap'], value: 'Belum Lengkap', checked: false, verifier: '' },
+          { name: 'Pengamatan Pibal 00 UTC', type: 'select', options: ['Diamati', 'Tidak Diamati'], value: 'Tidak Diamati', checked: false, verifier: '' },
+          { name: 'Pasang Pias Matahari', type: 'select', options: ['Sudah Dipasang', 'Belum Dipasang'], value: 'Belum Dipasang', checked: false, verifier: '' },
+          { name: 'Petugas Keamanan', type: 'text', value: '', checked: false, verifier: '' }
+        ]
+      }
+    };
+
+    let activeShift = 'PAGI';
+
+    function switchShift(shiftKey, btn) {
+      activeShift = shiftKey;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('text-slate-600');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-slate-600');
+      renderShiftTable();
+    }
+
+    function renderShiftTable() {
+      const cfg = shiftConfig[activeShift];
+      document.getElementById('summaryShiftTitle').textContent = cfg.title;
+      document.getElementById('summaryShiftTime').textContent = cfg.time;
+
+      const tbody = document.getElementById('checklistBody');
+      tbody.innerHTML = '';
+
+      cfg.items.forEach((item, idx) => {
+        let inputHtml = '';
+        if (item.type === 'select') {
+          inputHtml = `<select class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30">
+            ${item.options.map(opt => `<option value="${opt}" ${opt === item.value ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>`;
+        } else {
+          inputHtml = `<input type="${item.type}" value="${item.value}" placeholder="${item.type === 'number' ? '00' : 'Isi keterangan...'}"
+            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0066B2]/30" />`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = item.checked ? 'bg-emerald-50/40 hover:bg-emerald-50/70 transition' : 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 text-center font-semibold text-slate-400">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${item.name}</td>
+          <td class="py-2.5 px-3">${inputHtml}</td>
+          <td class="py-2.5 px-3 text-center">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheck(${idx}, this.checked)"
+                class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              <span class="text-[10px] font-bold ${item.checked ? 'text-emerald-700' : 'text-slate-400'}">
+                ${item.checked ? 'TRUE' : 'FALSE'}
+              </span>
+            </label>
+          </td>
+          <td class="py-2.5 px-4">
+            <select class="w-full px-2 py-1.5 text-[11px] rounded-lg border border-slate-200 bg-white text-slate-600">
+              <option value="">— Pilih Pegawai —</option>
+              <option ${item.verifier === 'Sandro Bima' ? 'selected' : ''}>Sandro Bima</option>
+              <option>Andi Setiawan, S.Tr.Met.</option>
+              <option>Maya Lestari, S.Kom.</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateProgress();
+      lucide.createIcons();
+    }
+
+    function toggleCheck(idx, isChecked) {
+      shiftConfig[activeShift].items[idx].checked = isChecked;
+      renderShiftTable();
+    }
+
+    function updateProgress() {
+      const items = shiftConfig[activeShift].items;
+      const done = items.filter(i => i.checked).length;
+      const total = items.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressText').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function saveLogbook(status) {
+      const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const badge = document.getElementById('shiftStatusBadge');
+      document.getElementById('lastSavedText').textContent = `${now} WIB`;
+
+      if (status === 'SELESAI') {
+        badge.textContent = 'Status: SELESAI';
+        badge.className = 'text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        badge.textContent = 'Status: DRAFT';
+        badge.className = 'text-[11px] font-bold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      }
+      alert(`Simulasi: Log Book ${shiftConfig[activeShift].title} disimpan dengan status ${status}.`);
+    }
+
+    // Render awal
+    renderShiftTable();
+  </script>
+</body>
+</html>
