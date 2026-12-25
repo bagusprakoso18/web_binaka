@@ -40,10 +40,12 @@ portal-binaka/
 * database-name : web-ops
 * database : mysql
 ## 1. Operasional Meteorologi : OBS (Dinas Pagi, Dinas Siang & Dinas Malam); Forcaster (Pagi & Malam)
-### 1.1 tabel plans dinas Observasi ###
-**1.1.1 Tabel Pegawai** 
-**1.1.1 Tabel Pegawai** 
-**1.1.1 Tabel Pegawai** 
-
+### 1.1 tabel plans dinas Observasi
+#### 1.1.1 Tabel Pegawai
+#### 1.1.2 Tabel Role
+#### 1.1.3 Tabel Pegawai_roles
+#### 1.1.4 Tabel logbook_obs_master_item
+#### 1.1.5 Tabel Logbook_obs_header
+#### 1.1.6 Tabel logbook_obs_detail
 
 
