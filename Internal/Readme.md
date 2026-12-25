@@ -30,7 +30,6 @@ portal-binaka/
 |   |── Tata Usaha
 |       |── index.php         # fitur untuk tata usaha (form surat masuk keluar, dll)
 |       └── store-tu.php       # simpan ke database sesuai kebutuhan TU 
-
 ├── uploads/
 │   ├── covers/
 │   └── documents/
