@@ -15,7 +15,7 @@ $inisial = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($word
     <p class="text-xs text-slate-500"><?= htmlspecialchars($headerSubtitle) ?></p>
   </div>
 
-  <div class="flex items-center gap-3">
+<!--  <div class="flex items-center gap-3">
     <div class="w-10 h-10 rounded-full bg-[#005596]/10 text-[#005596] flex items-center justify-center font-bold text-xs">
       <?= htmlspecialchars($inisial) ?>
     </div>
@@ -28,5 +28,5 @@ $inisial = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($word
         <span class="text-[10px] text-slate-500">NIP: <?= htmlspecialchars($nipUser) ?></span>
       </div>
     </div>
-  </div>
+  </div> -->
 </header>
