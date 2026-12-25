@@ -27,8 +27,8 @@ portal-binaka/
 │   |── konten/
 │   |   ├── index.php         # Daftar konten & form editor untuk upload konten buletin
 │   |   └── proses.php        # Upload cover/PDF & simpan konten
-|   |── Tata Usaha
-|       |── index.php         # fitur untuk tata usaha (form surat masuk keluar, dll)
+|   └── Tata Usaha
+|       ├── index.php         # fitur untuk tata usaha (form surat masuk keluar, dll)
 |       └── store-tu.php       # simpan ke database sesuai kebutuhan TU 
 ├── uploads/
 │   ├── covers/
